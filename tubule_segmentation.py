@@ -34,9 +34,7 @@ image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
 
 original_height, original_width = image.shape[:2]
 
-# -----------------------------------
 # 3. Preprocess image
-# -----------------------------------
 
 # Resize for model input
 resized = cv2.resize(image, (512, 512))
@@ -53,9 +51,7 @@ tensor = torch.from_numpy(
     normalized.transpose(2, 0, 1)
 ).unsqueeze(0).float().to(device)
 
-# -----------------------------------
 # 4. Run segmentation
-# -----------------------------------
 
 with torch.no_grad():
     logits = model(tensor)
@@ -74,9 +70,9 @@ mask = cv2.resize(
     interpolation=cv2.INTER_NEAREST
 )
 
-# -----------------------------------
+
 # 5. Visualize results
-# -----------------------------------
+
 
 fig, axes = plt.subplots(1, 3, figsize=(18, 6))
 
