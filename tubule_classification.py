@@ -12,9 +12,7 @@ from PIL import Image
 from torchvision import transforms
 from torchvision.models import resnet50
 
-# -----------------------------------
-# 1. Configuration
-# -----------------------------------
+
 
 IMAGE_PATH = "testis.png"
 MASK_PATH = "tubule_masks.npy"
@@ -32,9 +30,6 @@ device = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
 )
 
-# -----------------------------------
-# 2. Load original image and mask
-# -----------------------------------
 
 image = cv2.imread(IMAGE_PATH)
 
@@ -50,12 +45,8 @@ if mask.shape != image.shape[:2]:
         "Tubule mask and image dimensions do not match."
     )
 
-# Convert semantic mask to binary
 binary_mask = (mask == 1).astype(np.uint8)
 
-# -----------------------------------
-# 3. Identify individual tubules
-# -----------------------------------
 
 num_labels, labels, stats, centroids = (
     cv2.connectedComponentsWithStats(
@@ -113,9 +104,6 @@ print("Detected tubules:", len(tubules))
 
 np.save(OUTPUT_MASK, instance_masks)
 
-# -----------------------------------
-# 4. Load trained ResNet-50
-# -----------------------------------
 
 checkpoint = torch.load(
     MODEL_PATH,
@@ -137,9 +125,6 @@ model.load_state_dict(
 model = model.to(device)
 model.eval()
 
-# -----------------------------------
-# 5. Preprocess tubule crops
-# -----------------------------------
 
 transform = transforms.Compose([
     transforms.Resize((224, 224)),
@@ -150,9 +135,7 @@ transform = transforms.Compose([
     )
 ])
 
-# -----------------------------------
-# 6. Classify each tubule
-# -----------------------------------
+
 
 results = []
 
@@ -193,9 +176,6 @@ with torch.no_grad():
                 "confidence": confidence[i].item()
             })
 
-# -----------------------------------
-# 7. Save predictions
-# -----------------------------------
 
 with open(OUTPUT_CSV, "w", newline="") as f:
 
@@ -216,9 +196,6 @@ with open(OUTPUT_CSV, "w", newline="") as f:
 
 print("Saved:", OUTPUT_CSV)
 
-# -----------------------------------
-# 8. Visualize predictions
-# -----------------------------------
 
 fig, ax = plt.subplots(figsize=(14, 14))
 
@@ -244,7 +221,6 @@ for result in results:
         }
     )
 
-# Draw tubule boundaries
 contours, _ = cv2.findContours(
     binary_mask,
     cv2.RETR_EXTERNAL,

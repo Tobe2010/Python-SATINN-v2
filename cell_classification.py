@@ -10,11 +10,7 @@ from PIL import Image
 from torchvision import transforms
 from models import create_cell_classifier
 
-# -----------------------------------
-# 1. Configuration
-# -----------------------------------
 
-# Placeholder paths
 IMAGE_PATH = "testis.png"
 MASK_PATH = "cell_masks.npy"
 
@@ -30,9 +26,6 @@ device = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
 )
 
-# -----------------------------------
-# 2. Load original image and masks
-# -----------------------------------
 
 image = cv2.imread(IMAGE_PATH)
 
@@ -54,9 +47,6 @@ if masks.shape != image.shape[:2]:
 print("Image shape:", image.shape)
 print("Detected cells:", np.count_nonzero(np.unique(masks)))
 
-# -----------------------------------
-# 3. Load trained ResNet-50
-# -----------------------------------
 
 checkpoint = torch.load(
     MODEL_PATH,
@@ -76,9 +66,7 @@ model.load_state_dict(
 
 model.eval()
 
-# -----------------------------------
-# 4. Image preprocessing
-# -----------------------------------
+
 
 transform = transforms.Compose([
     transforms.Resize((224, 224)),
@@ -89,9 +77,6 @@ transform = transforms.Compose([
     )
 ])
 
-# -----------------------------------
-# 5. Extract cell crops
-# -----------------------------------
 
 cells = []
 cell_ids = []
@@ -122,9 +107,6 @@ for cell_id in np.unique(masks):
         float(ys.mean())
     ))
 
-# -----------------------------------
-# 6. Classify all extracted cells
-# -----------------------------------
 
 results = []
 
@@ -154,9 +136,6 @@ with torch.no_grad():
                 "confidence": confidence[i].item()
             })
 
-# -----------------------------------
-# 7. Save predictions to CSV
-# -----------------------------------
 
 with open(OUTPUT_CSV, "w", newline="") as f:
     writer = csv.DictWriter(
@@ -176,9 +155,6 @@ with open(OUTPUT_CSV, "w", newline="") as f:
 
 print(f"Saved predictions to {OUTPUT_CSV}")
 
-# -----------------------------------
-# 8. Visualize predictions
-# -----------------------------------
 
 fig, ax = plt.subplots(figsize=(14, 14))
 
